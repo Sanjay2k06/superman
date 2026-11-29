@@ -24,12 +24,20 @@ export default function Landing() {
     <div className="min-h-screen bg-gradient-to-br from-primary-800 via-primary-700 to-slate-900">
       {/* Nav */}
       <nav className="flex items-center justify-between px-6 md:px-12 py-6 max-w-7xl mx-auto">
-        <span className="text-white font-bold text-lg tracking-tight">AI Mock Interview Platform</span>
+        <div className="flex items-center gap-2.5">
+          <div className="w-9 h-9 rounded-xl bg-white/15 border border-white/20 text-white font-extrabold flex items-center justify-center text-sm shadow-sm">
+            PF
+          </div>
+          <div>
+            <span className="text-white font-bold text-lg tracking-tight block leading-tight">PrepForge AI</span>
+            <span className="text-primary-200 text-[11px] font-medium block leading-none">Interview Readiness Suite</span>
+          </div>
+        </div>
         <div className="flex gap-3">
-          <Link to="/login" className="text-white/90 font-medium px-4 py-2 rounded-lg hover:bg-white/10 transition">
+          <Link to="/login" className="text-white/90 text-sm font-semibold px-4 py-2 rounded-xl hover:bg-white/10 transition">
             Login
           </Link>
-          <Link to="/signup" className="bg-white text-primary-700 font-semibold px-4 py-2 rounded-lg hover:bg-primary-50 transition">
+          <Link to="/signup" className="bg-white text-primary-700 text-sm font-semibold px-4 py-2 rounded-xl hover:bg-primary-50 transition shadow-sm">
             Sign Up
           </Link>
         </div>

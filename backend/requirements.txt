@@ -5,6 +5,16 @@ django-cors-headers==4.3.1
 PyPDF2==3.0.1
 Pillow>=10.4.0
 python-decouple==3.8
+groq
+pydantic>=2.0
+chromadb
+sentence-transformers
+python-docx
+pymupdf
+rapidocr-onnxruntime
+reportlab
+openpyxl
+requests
 anthropic
 
 # Production

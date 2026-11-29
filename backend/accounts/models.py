@@ -4,8 +4,15 @@ import random
 
 
 class User(AbstractUser):
+    ROLE_CHOICES = [('student', 'Student'), ('admin', 'Admin')]
+
     email = models.EmailField(unique=True)
     phone = models.CharField(max_length=20, blank=True)
+    role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='student')
+
+    @property
+    def is_admin_user(self):
+        return bool(self.is_staff or self.is_superuser or self.role == 'admin')
 
     def __str__(self):
         return self.username

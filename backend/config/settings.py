@@ -29,7 +29,9 @@ INSTALLED_APPS = [
 
     'accounts',
     'profiles',
+    'platform_core',
     'tests_module',
+    'coding',
     'interviews',
     'results',
     'history',
@@ -54,7 +56,7 @@ ROOT_URLCONF = 'config.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -62,6 +64,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'platform_core.context_processors.admin_overview_stats',
             ],
         },
     },
@@ -111,6 +114,14 @@ STORAGES = {
 }
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+PRIVATE_STORAGE_ROOT = BASE_DIR / 'private_storage'
+
+# RAG & LLM Settings
+CHROMA_PERSIST_DIR = config('CHROMA_PERSIST_DIR', default='') or str(BASE_DIR / 'chroma_data')
+EMBEDDING_MODEL = config('EMBEDDING_MODEL', default='all-MiniLM-L6-v2')
+GROQ_MODEL = config('GROQ_MODEL', default='openai/gpt-oss-20b')
+JUDGE0_API_URL = config('JUDGE0_API_URL', default='https://ce.judge0.com')
+JUDGE0_API_KEY = config('JUDGE0_API_KEY', default='')
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 

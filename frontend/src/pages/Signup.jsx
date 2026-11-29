@@ -16,6 +16,20 @@ export default function Signup() {
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 
+  const getFieldError = (field) => {
+    const err = errors[field]
+    if (!err) return null
+    return Array.isArray(err) ? err[0] : String(err)
+  }
+
+  const knownFields = new Set(['first_name', 'last_name', 'username', 'email', 'phone', 'password'])
+  const generalError =
+    getFieldError('detail') ||
+    getFieldError('non_field_errors') ||
+    Object.entries(errors)
+      .filter(([key]) => !knownFields.has(key))
+      .map(([, val]) => (Array.isArray(val) ? val[0] : String(val)))[0]
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     setErrors({})
@@ -31,65 +45,78 @@ export default function Signup() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4 py-10">
+    <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4 py-10">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-white rounded-2xl shadow-xl p-8 w-full max-w-lg border border-gray-100"
+        className="surface-card p-8 w-full max-w-lg shadow-xl"
       >
-        <h2 className="text-2xl font-bold text-gray-800 mb-1">Create your account</h2>
-        <p className="text-gray-500 mb-6">Start practicing for your next interview today.</p>
+        <div className="flex items-center gap-2.5 mb-5">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary-600 to-indigo-700 text-white font-extrabold flex items-center justify-center text-sm shadow-sm">
+            PF
+          </div>
+          <div>
+            <p className="text-sm font-extrabold text-slate-900 leading-tight">PrepForge AI</p>
+            <p className="text-[11px] text-slate-500 leading-none">Interview Readiness Suite</p>
+          </div>
+        </div>
+
+        <h2 className="text-2xl font-bold text-slate-900 mb-1">Create your account</h2>
+        <p className="text-sm text-slate-500 mb-6">Start practicing for your next interview today.</p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="text-sm font-medium text-gray-700">First Name</label>
-              <input name="first_name" value={form.first_name} onChange={handleChange}
-                className="mt-1 w-full px-4 py-2 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-400" />
+              <label className="text-xs font-semibold text-slate-700">First Name</label>
+              <input name="first_name" value={form.first_name} onChange={handleChange} maxLength={150}
+                className="mt-1 w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500" />
+              {getFieldError('first_name') && <p className="text-rose-600 text-xs mt-1">{getFieldError('first_name')}</p>}
             </div>
             <div>
-              <label className="text-sm font-medium text-gray-700">Last Name</label>
-              <input name="last_name" value={form.last_name} onChange={handleChange}
-                className="mt-1 w-full px-4 py-2 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-400" />
+              <label className="text-xs font-semibold text-slate-700">Last Name</label>
+              <input name="last_name" value={form.last_name} onChange={handleChange} maxLength={150}
+                className="mt-1 w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500" />
+              {getFieldError('last_name') && <p className="text-rose-600 text-xs mt-1">{getFieldError('last_name')}</p>}
             </div>
           </div>
           <div>
-            <label className="text-sm font-medium text-gray-700">Username</label>
-            <input name="username" value={form.username} onChange={handleChange} required
-              className="mt-1 w-full px-4 py-2 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-400" />
-            {errors.username && <p className="text-red-500 text-xs mt-1">{errors.username[0]}</p>}
+            <label className="text-xs font-semibold text-slate-700">Username</label>
+            <input name="username" value={form.username} onChange={handleChange} required maxLength={150}
+              className="mt-1 w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500" />
+            {getFieldError('username') && <p className="text-rose-600 text-xs mt-1">{getFieldError('username')}</p>}
           </div>
           <div>
-            <label className="text-sm font-medium text-gray-700">Email</label>
+            <label className="text-xs font-semibold text-slate-700">Email</label>
             <input type="email" name="email" value={form.email} onChange={handleChange} required
-              className="mt-1 w-full px-4 py-2 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-400" />
-            {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email[0]}</p>}
+              className="mt-1 w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500" />
+            {getFieldError('email') && <p className="text-rose-600 text-xs mt-1">{getFieldError('email')}</p>}
           </div>
           <div>
-            <label className="text-sm font-medium text-gray-700">Phone</label>
-            <input name="phone" value={form.phone} onChange={handleChange}
-              className="mt-1 w-full px-4 py-2 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-400" />
+            <label className="text-xs font-semibold text-slate-700">Phone</label>
+            <input name="phone" value={form.phone} onChange={handleChange} maxLength={20}
+              className="mt-1 w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500" />
+            {getFieldError('phone') && <p className="text-rose-600 text-xs mt-1">{getFieldError('phone')}</p>}
           </div>
           <div>
-            <label className="text-sm font-medium text-gray-700">Password</label>
+            <label className="text-xs font-semibold text-slate-700">Password</label>
             <input type="password" name="password" value={form.password} onChange={handleChange} required minLength={6}
-              className="mt-1 w-full px-4 py-2 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-400" />
-            {errors.password && <p className="text-red-500 text-xs mt-1">{errors.password[0]}</p>}
+              className="mt-1 w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500" />
+            {getFieldError('password') && <p className="text-rose-600 text-xs mt-1">{getFieldError('password')}</p>}
           </div>
 
-          {errors.detail && <div className="bg-red-50 text-red-600 text-sm p-3 rounded-lg">{errors.detail}</div>}
+          {generalError && <div className="bg-rose-50 border border-rose-200 text-rose-700 text-sm p-3 rounded-xl">{generalError}</div>}
 
           <motion.button
             whileTap={{ scale: 0.97 }}
             type="submit" disabled={submitting}
-            className="w-full bg-primary-600 text-white font-semibold py-2.5 rounded-xl hover:bg-primary-700 transition disabled:opacity-60"
+            className="w-full bg-primary-600 text-white text-sm font-semibold py-2.5 rounded-xl hover:bg-primary-700 transition disabled:opacity-60 shadow-sm"
           >
             {submitting ? 'Creating account...' : 'Sign Up'}
           </motion.button>
         </form>
 
-        <p className="text-center text-sm text-gray-500 mt-6">
-          Already have an account? <Link to="/login" className="text-primary-600 font-medium hover:underline">Login</Link>
+        <p className="text-center text-sm text-slate-500 mt-6">
+          Already have an account? <Link to="/login" className="text-primary-600 font-semibold hover:underline">Login</Link>
         </p>
       </motion.div>
     </div>

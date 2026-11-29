@@ -8,6 +8,9 @@ backend/*/migrations/__pycache__/
 *.pyc
 backend/media/profile_pics/*
 backend/media/resumes/*
+backend/chroma_data/
+chroma_data/
+backend/private_storage/
 !backend/media/profile_pics/.gitkeep
 !backend/media/resumes/.gitkeep
 

@@ -1,6 +1,9 @@
 from django.core.management.base import BaseCommand
 from tests_module.models import TestCategory, Question
 from interviews.models import InterviewQuestionBank
+from coding.curriculum.starter import make_neutral_starter
+from coding.models import CodingProblem, CodingTestCase
+from services.rag import seed_companies_and_roles
 
 
 # Each tuple: (question_text, option_a, option_b, option_c, option_d, correct_option, difficulty)
@@ -86,18 +89,114 @@ CODING = [
 ]
 
 
+APTITUDE_SECTION_EXTRAS = [
+    # Logical Reasoning
+    ("Find the odd one out: 3, 5, 11, 14, 17, 21", "11", "14", "17", "21", "b", "easy", "logical", "Number Patterns", "14 is the only even number in the sequence."),
+    ("If all roses are flowers and some flowers fade quickly, which statement must be true?", "All roses fade quickly", "Some roses may fade quickly", "No flowers are roses", "All flowers are roses", "b", "medium", "logical", "Syllogisms", "From 'all roses are flowers' and 'some flowers fade quickly', some roses may be among those flowers."),
+    ("Pointing to a photo, Rahul said 'He is the son of my father's only son.' Who is in the photo?", "Rahul's brother", "Rahul's cousin", "Rahul's son", "Rahul's uncle", "c", "medium", "logical", "Blood Relations", "Rahul's father's only son is Rahul himself, so the person is Rahul's son."),
+    ("In a certain code, TABLE is written as UBCMF. How is CHAIR written?", "DIBJS", "DIBJT", "DJBJS", "CHBJS", "a", "easy", "logical", "Coding-Decoding", "Each letter shifts forward by +1 in the alphabet."),
+    # Verbal / English
+    ("Choose the word closest in meaning to 'PRAGMATIC':", "Idealistic", "Practical", "Reckless", "Ambiguous", "b", "medium", "verbal", "Vocabulary & Synonyms", "Pragmatic means dealing with things sensibly and realistically (practical)."),
+    ("Identify the grammatically correct sentence:", "Neither of the students have arrived.", "Neither of the students has arrived.", "Neither of the student has arrived.", "Neither of students has arrived.", "b", "medium", "verbal", "Subject-Verb Agreement", "'Neither' takes a singular verb ('has arrived') with a plural noun after 'of'."),
+    ("Choose the antonym of 'MITIGATE':", "Alleviate", "Aggravate", "Soften", "Lessen", "b", "medium", "verbal", "Antonyms", "Mitigate means to make less severe; aggravate means to make worse."),
+    ("Fill in the blank: The engineer ___ the deployment before the traffic spike.", "completing", "completed", "had complete", "will completing", "b", "easy", "verbal", "Tenses", "Simple past tense 'completed' fits the completed past action."),
+    # Data Interpretation
+    ("Sales grew from 200 units in Q1 to 250 units in Q2. What is the percentage increase?", "20%", "25%", "30%", "50%", "b", "easy", "data_interpretation", "Percentage Change", "Increase = 50/200 * 100 = 25%."),
+    ("A company's expenses are 40% Salaries, 25% Cloud, 20% Marketing, 15% Ops. If total expense is $200,000, what is Cloud cost?", "$40,000", "$50,000", "$60,000", "$30,000", "b", "easy", "data_interpretation", "Pie Charts", "25% of $200,000 = $50,000."),
+    ("Monthly revenue (in $K): Jan=40, Feb=50, Mar=60, Apr=50. What is the average monthly revenue?", "$45K", "$50K", "$52K", "$55K", "b", "easy", "data_interpretation", "Averages & Tables", "(40 + 50 + 60 + 50) / 4 = 200 / 4 = 50 ($50K)."),
+    ("If Team A resolves 120 tickets in 4 hours and Team B resolves 150 tickets in 6 hours, what is the ratio of their rates?", "6:5", "5:4", "4:5", "3:2", "a", "medium", "data_interpretation", "Ratios & Rates", "Team A = 30/hr, Team B = 25/hr. Ratio = 30:25 = 6:5."),
+]
+
+CODING_PROBLEMS = [
+    {
+        "title": "Two Sum",
+        "slug": "two-sum",
+        "difficulty": "easy",
+        "topic": "Arrays & Hashing",
+        "statement": "Given an integer N, a target T, and N space-separated integers on the next line, print the 0-based indices (i j, i < j) of the two numbers that add up to T.",
+        "constraints": "2 <= N <= 10^4",
+        "input_format": "Line 1: N T\nLine 2: N space-separated integers",
+        "output_format": "Two space-separated indices i j",
+        "sample_input": "4 9\n2 7 11 15",
+        "sample_output": "0 1",
+        "starter_code": make_neutral_starter("Line 1: N T, Line 2: array elements"),
+        "test_cases": [
+            ("4 9\n2 7 11 15", "0 1", True, 25),
+            ("3 6\n3 2 4", "1 2", True, 25),
+            ("2 6\n3 3", "0 1", False, 25),
+            ("5 10\n1 4 5 6 9", "1 3", False, 25),
+        ],
+    },
+    {
+        "title": "Valid Palindrome String",
+        "slug": "valid-palindrome",
+        "difficulty": "easy",
+        "topic": "Strings & Two Pointers",
+        "statement": "Given a string S, print YES if S reads the same forward and backward (ignoring non-alphanumeric characters and case), otherwise print NO.",
+        "constraints": "1 <= |S| <= 10^5",
+        "input_format": "A single line string S",
+        "output_format": "YES or NO",
+        "sample_input": "A man, a plan, a canal: Panama",
+        "sample_output": "YES",
+        "starter_code": make_neutral_starter("Read string S and print YES or NO"),
+        "test_cases": [
+            ("A man, a plan, a canal: Panama", "YES", True, 25),
+            ("race a car", "NO", True, 25),
+            ("Was it a car or a cat I saw?", "YES", False, 25),
+            ("OpenAI2026", "NO", False, 25),
+        ],
+    },
+    {
+        "title": "Maximum Subarray Sum",
+        "slug": "max-subarray",
+        "difficulty": "medium",
+        "topic": "Dynamic Programming / Kadane",
+        "statement": "Given N and N space-separated integers, find the maximum possible sum of a contiguous non-empty subarray.",
+        "constraints": "1 <= N <= 10^5",
+        "input_format": "Line 1: N\nLine 2: N integers",
+        "output_format": "Maximum subarray sum",
+        "sample_input": "9\n-2 1 -3 4 -1 2 1 -5 4",
+        "sample_output": "6",
+        "starter_code": make_neutral_starter("Line 1: N, Line 2: array elements"),
+        "test_cases": [
+            ("9\n-2 1 -3 4 -1 2 1 -5 4", "6", True, 25),
+            ("1\n5", "5", True, 25),
+            ("4\n-5 -2 -8 -1", "-1", False, 25),
+            ("5\n5 4 -1 7 8", "23", False, 25),
+        ],
+    },
+]
+
+
 class Command(BaseCommand):
-    help = 'Seed a real question bank for test categories and interview question banks.'
+    help = 'Seed a real question bank for test categories, aptitude sections, coding problems, companies/roles, and RAG KB.'
 
     def handle(self, *args, **options):
         self.stdout.write('Seeding question bank (this replaces any existing questions)...')
 
-        for cat_name, questions in [('aptitude', APTITUDE), ('technical', TECHNICAL), ('hr', HR)]:
+        apt_cat, _ = TestCategory.objects.get_or_create(name='aptitude')
+        Question.objects.filter(category=apt_cat).delete()
+        for idx, (text, a, b, c, d, correct, difficulty) in enumerate(APTITUDE):
+            section = 'logical' if idx in (2, 10, 18) else 'quantitative'
+            Question.objects.create(
+                category=apt_cat, section=section, topic=section.title(),
+                text=text, option_a=a, option_b=b, option_c=c, option_d=d,
+                correct_option=correct, difficulty=difficulty,
+            )
+        for text, a, b, c, d, correct, difficulty, section, topic, expl in APTITUDE_SECTION_EXTRAS:
+            Question.objects.create(
+                category=apt_cat, section=section, topic=topic, explanation=expl,
+                text=text, option_a=a, option_b=b, option_c=c, option_d=d,
+                correct_option=correct, difficulty=difficulty,
+            )
+
+        for cat_name, questions in [('technical', TECHNICAL), ('hr', HR)]:
             cat, _ = TestCategory.objects.get_or_create(name=cat_name)
             Question.objects.filter(category=cat).delete()
             for text, a, b, c, d, correct, difficulty in questions:
                 Question.objects.create(
-                    category=cat, text=text, option_a=a, option_b=b, option_c=c, option_d=d,
+                    category=cat, section='general', topic=cat_name.title(),
+                    text=text, option_a=a, option_b=b, option_c=c, option_d=d,
                     correct_option=correct, difficulty=difficulty,
                 )
 
@@ -105,12 +204,38 @@ class Command(BaseCommand):
         Question.objects.filter(category=cat).delete()
         for text, a, b, c, d, correct, difficulty, is_coding in CODING:
             Question.objects.create(
-                category=cat, text=text, option_a=a, option_b=b, option_c=c, option_d=d,
+                category=cat, section='general', topic='Coding Concepts',
+                text=text, option_a=a, option_b=b, option_c=c, option_d=d,
                 correct_option=correct, difficulty=difficulty, is_coding=is_coding,
             )
 
-        total_questions = len(APTITUDE) + len(TECHNICAL) + len(HR) + len(CODING)
+        total_questions = len(APTITUDE) + len(APTITUDE_SECTION_EXTRAS) + len(TECHNICAL) + len(HR) + len(CODING)
         self.stdout.write(self.style.SUCCESS(f'Seeded {total_questions} test questions across 4 categories.'))
+
+        for pdata in CODING_PROBLEMS:
+            prob, _ = CodingProblem.objects.update_or_create(
+                slug=pdata["slug"],
+                defaults={
+                    "title": pdata["title"],
+                    "difficulty": pdata["difficulty"],
+                    "topic": pdata["topic"],
+                    "statement": pdata["statement"],
+                    "constraints": pdata["constraints"],
+                    "input_format": pdata["input_format"],
+                    "output_format": pdata["output_format"],
+                    "sample_input": pdata["sample_input"],
+                    "sample_output": pdata["sample_output"],
+                    "starter_code": pdata["starter_code"],
+                    "is_active": True,
+                },
+            )
+            prob.test_cases.all().delete()
+            for order_idx, (inp, out, is_sample, pts) in enumerate(pdata["test_cases"]):
+                CodingTestCase.objects.create(
+                    problem=prob, input_data=inp, expected_output=out,
+                    is_sample=is_sample, points=pts, order=order_idx,
+                )
+        self.stdout.write(self.style.SUCCESS(f'Seeded {len(CODING_PROBLEMS)} coding problems with sample & hidden test cases.'))
 
         interview_questions = {
             'technical': [
@@ -161,4 +286,7 @@ class Command(BaseCommand):
 
         total_interview_qs = sum(len(v) for v in interview_questions.values())
         self.stdout.write(self.style.SUCCESS(f'Seeded {total_interview_qs} interview questions across 4 types.'))
-        self.stdout.write(self.style.SUCCESS('Done. Safe to re-run - it resets the bank each time.'))
+
+        rag_stats = seed_companies_and_roles()
+        self.stdout.write(self.style.SUCCESS(f'Seeded companies/roles/RAG KB: {rag_stats}'))
+        self.stdout.write(self.style.SUCCESS('Done. Safe to re-run.'))

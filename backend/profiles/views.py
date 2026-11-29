@@ -16,16 +16,20 @@ def my_profile(request):
     serializer = ProfileSerializer(profile, data=request.data, partial=True)
     if serializer.is_valid():
         serializer.save()
-        # allow updating first/last name on user too
+        # allow updating first/last name and phone on user too
         user = request.user
         first_name = request.data.get('first_name')
         last_name = request.data.get('last_name')
+        phone = request.data.get('phone')
         changed = False
         if first_name is not None:
             user.first_name = first_name
             changed = True
         if last_name is not None:
             user.last_name = last_name
+            changed = True
+        if phone is not None:
+            user.phone = str(phone)[:20]
             changed = True
         if changed:
             user.save()

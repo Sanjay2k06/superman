@@ -12,17 +12,17 @@ export default function ProtectedRoute({ children }) {
   if (!user) return <Navigate to="/login" replace />
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-slate-50">
       <Navbar />
-      <div className="flex flex-1">
+      <div className="flex flex-1 min-w-0">
         <Sidebar />
         <motion.main
-          initial={{ opacity: 0, y: 10 }}
+          initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-          className="flex-1 p-6 md:p-8 bg-gray-50 min-h-[calc(100vh-60px)]"
+          transition={{ duration: 0.2 }}
+          className="flex-1 min-w-0 px-4 sm:px-6 lg:px-10 py-6 sm:py-8 min-h-[calc(100vh-64px)] overflow-x-hidden"
         >
-          {children}
+          <div className="w-full max-w-[1600px] mx-auto">{children}</div>
         </motion.main>
       </div>
     </div>
